@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import chalk from "chalk";
 import { TomlPrimitive, parse } from "smol-toml";
@@ -51,7 +51,14 @@ interface Verify {
     verifyExtras?: () => boolean | Error;
 }
 
-let doc = readFileSync(fileURLToPath(new URL("../config.toml", import.meta.url))).toString();
+// Prefer the user's config.toml (git-ignored). When it is absent — e.g. on CI
+// or hosted builds like Netlify — fall back to the committed example config.
+const configPath = fileURLToPath(new URL("../config.toml", import.meta.url));
+const examplePath = fileURLToPath(new URL("../config.example.toml", import.meta.url));
+if (!existsSync(configPath)) {
+    console.warn(chalk.yellow.bold("config.toml not found, falling back to config.example.toml"));
+}
+let doc = readFileSync(existsSync(configPath) ? configPath : examplePath).toString();
 const parsedDoc = parse(doc) as unknown as TomlData;
 
 function verify(t: Verify[]) {

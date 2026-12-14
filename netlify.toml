@@ -1,0 +1,6 @@
+[build]
+  # Nebula's static mode emits a self-contained site into dist/. The default
+  # build:client script targets the Node adapter (dist/client + dist/server),
+  # which cannot be served by Netlify's CDN as-is.
+  command = "pnpm run build:static"
+  publish = "dist"
