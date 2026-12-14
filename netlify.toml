@@ -1,0 +1,4 @@
+[build]
+  # Static build: the Node middleware adapter used by `build:client` can't run on Netlify.
+  command = "pnpm run build:static"
+  publish = "dist"
